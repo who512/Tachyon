@@ -1,6 +1,6 @@
 # Tachyon（快子）
 
-> 快子：假想中比光还快的粒子。
+> **Tachyon**
 >
 > 一个独立的 Fabric 性能优化模组：所有优化都在本模组内自己实现，不探测、不依赖 Sodium / Lithium / Iris。
 
