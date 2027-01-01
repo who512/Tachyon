@@ -1,6 +1,6 @@
 # Tachyon
 
-> **Tachyon** — a hypothetical particle that travels faster than light.
+> **Tachyon**
 >
 > A standalone Fabric performance mod: all optimizations are implemented inside this mod,
 > with no dependency on (or auto-detection of) Sodium / Lithium / Iris.
