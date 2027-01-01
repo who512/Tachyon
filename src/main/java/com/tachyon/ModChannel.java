@@ -34,7 +34,7 @@ public final class ModChannel {
     private static void onServerTick(MinecraftServer server) {
         serverTicks++;
         ChunkKeeper.tick(server);
-        if (TachyonConfig.asyncMerge) {
+        if (TachyonConfig.asyncMerge && mergeService != null) {
             mergeService.applyIfReady(server);
             if (TachyonConfig.mergeCheckInterval > 0
                     && serverTicks % TachyonConfig.mergeCheckInterval == 0) {
