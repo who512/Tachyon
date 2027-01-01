@@ -6,7 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Tachyon 2.0.0 配置。
+ * Tachyon 2.1.0 配置。
  * 不再探测/依赖 Sodium、Lithium、Iris —— 所有优化均为本模组自己的实现，
  * 每个开关都可单独控制。
  */
@@ -23,6 +23,9 @@ public final class TachyonConfig {
 
     public static boolean blockEntityRenderCulling = true; // 超出距离的方块实体(箱子/告示牌等)不渲染
     public static double blockEntityRenderMaxDistance = 64.0; // 方块实体渲染裁剪距离(格)
+
+    // ===== 客户端：实验性 =====
+    public static boolean leavesFaceCulling = true;        // 相邻同种树叶之间的内侧面剔除
 
     // ===== 服务端：合并 =====
     public static boolean xpMerge = true;                  // 经验球合并
@@ -64,12 +67,13 @@ public final class TachyonConfig {
 
     /** 一行人话总结当前生效的开关，供启动日志与 /tachyon status 使用。 */
     public static String describe() {
-        return "粒子裁剪=%s(%.0f格) 天气降密=%s(%.2f) 实体渲染裁剪=%s(%.0f格) 方块实体渲染裁剪=%s(%.0f格) 经验球合并=%s 掉落物合并=%s(%.1f格) 合并间隔=%d刻(%s, %d线程) 掉落物跳刻=%s(%.0f格/1:%d) 生物AI跳刻=%s(%.0f格/1:%d)"
+        return "粒子裁剪=%s(%.0f格) 天气降密=%s(%.2f) 实体渲染裁剪=%s(%.0f格) 方块实体渲染裁剪=%s(%.0f格) 树叶内面剔除=%s 经验球合并=%s 掉落物合并=%s(%.1f格) 合并间隔=%d刻(%s, %d线程) 掉落物跳刻=%s(%.0f格/1:%d) 生物AI跳刻=%s(%.0f格/1:%d)"
                 .formatted(
                         onOff(particleCulling), particleMaxDistance,
                         onOff(weatherParticleThinning), weatherDensityMultiplier,
                         onOff(entityRenderCulling), entityRenderMaxDistance,
                         onOff(blockEntityRenderCulling), blockEntityRenderMaxDistance,
+                        onOff(leavesFaceCulling),
                         onOff(xpMerge),
                         onOff(itemMerge), itemMergeRadius,
                         mergeCheckInterval,
@@ -92,6 +96,7 @@ public final class TachyonConfig {
         entityRenderMaxDistance = 64.0;
         blockEntityRenderCulling = true;
         blockEntityRenderMaxDistance = 64.0;
+        leavesFaceCulling = true;
         xpMerge = true;
         itemMerge = true;
         itemMergeRadius = 1.0;
@@ -134,6 +139,7 @@ public final class TachyonConfig {
                 case "entityRenderMaxDistance" -> entityRenderMaxDistance = Double.parseDouble(v);
                 case "blockEntityRenderCulling" -> blockEntityRenderCulling = Boolean.parseBoolean(v);
                 case "blockEntityRenderMaxDistance" -> blockEntityRenderMaxDistance = Double.parseDouble(v);
+                case "leavesFaceCulling" -> leavesFaceCulling = Boolean.parseBoolean(v);
                 case "xpMerge" -> xpMerge = Boolean.parseBoolean(v);
                 case "itemMerge" -> itemMerge = Boolean.parseBoolean(v);
                 case "itemMergeRadius" -> itemMergeRadius = Double.parseDouble(v);
@@ -156,7 +162,7 @@ public final class TachyonConfig {
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
             String content = """
-                    # Tachyon 2.0.0 配置文件
+                    # Tachyon 2.1.0 配置文件
                     # 所有优化均为本模组独立实现，不依赖 Sodium / Lithium / Iris
 
                     # ===== 客户端 =====
@@ -175,6 +181,10 @@ public final class TachyonConfig {
                     # 方块实体渲染距离裁剪: 箱子/告示牌/刷怪笼等超出距离不渲染 (信标光柱不裁)
                     blockEntityRenderCulling=%b
                     blockEntityRenderMaxDistance=%.1f
+
+                    # [实验性] 树叶内面剔除: 相邻同种树叶之间的贴合面不再渲染 (fast leaves 思路)
+                    # 动态树叶类模组可能与之冲突, 出现树叶破洞时设为 false
+                    leavesFaceCulling=%b
 
                     # ===== 服务端: 合并 =====
                     # 经验球合并 / 同物品同组件掉落物合并
@@ -205,6 +215,7 @@ public final class TachyonConfig {
                     weatherParticleThinning, weatherDensityMultiplier,
                     entityRenderCulling, entityRenderMaxDistance,
                     blockEntityRenderCulling, blockEntityRenderMaxDistance,
+                    leavesFaceCulling,
                     xpMerge,
                     itemMerge, itemMergeRadius, mergeCheckInterval,
                     asyncMerge, workerThreads,

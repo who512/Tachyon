@@ -18,11 +18,12 @@ and **26.1.2 / 26.2 / 26.3 / 26.4.1** (unobfuscated, Mojang names, Java 25+), Fa
 | 2 | Weather particle thinning | Client | ON, 0.65 | Rain / snowflake particles are probabilistically dropped |
 | 3 | Entity render distance culling | Client | ON, 64 blocks | Entities beyond the distance are not rendered; the local player, camera target, other players, named mobs, vehicles/passengers and Ender Dragon/Wither are never culled |
 | 4 | Block entity render distance culling | Client | ON, 64 blocks | Chests, signs, spawners, banners, beds... beyond the distance are not submitted for rendering; beacons (beam) are excluded |
-| 5 | XP orb merging | Server | ON | Cluster of XP orbs near players are merged into one, value is synced through TrackedData |
-| 6 | Item stack merging | Server | ON, 1.0 block | Nearby item entities with the same item **and** components are merged into larger stacks up to max stack size |
-| 7 | Merge worker threads | Server | ON, 2 threads | Snapshot on the main thread → O(n²) neighbour pairing on worker threads → validation & mutation back on the main thread |
-| 8 | Idle item tick throttling | Server | ON, 48 blocks / 1:2 | Settled (on-ground, zero-velocity) item entities farther than N blocks from any player tick once every N ticks |
-| 9 | Mob AI tick skipping | Server | ON, 48 blocks / 1:2 | Mobs with no player within range run AI only every N ticks |
+| 5 | Leaves inner-face culling (experimental) | Client | ON | Adjacent same-type leaf blocks skip their touching faces (fast-leaves style); big FPS win inside tree canopies. Disable `leavesFaceCulling=false` if a dynamic-trees-style mod punches holes in foliage |
+| 6 | XP orb merging | Server | ON | Cluster of XP orbs near players are merged into one, value is synced through TrackedData |
+| 7 | Item stack merging | Server | ON, 1.0 block | Nearby item entities with the same item **and** components are merged into larger stacks up to max stack size |
+| 8 | Merge worker threads | Server | ON, 2 threads | Snapshot on the main thread → O(n²) neighbour pairing on worker threads → validation & mutation back on the main thread |
+| 9 | Idle item tick throttling | Server | ON, 48 blocks / 1:2 | Settled (on-ground, zero-velocity) item entities farther than N blocks from any player tick once every N ticks |
+| 10 | Mob AI tick skipping | Server | ON, 48 blocks / 1:2 | Mobs with no player within range run AI only every N ticks |
 
 ### On "hidden faces of mobs and blocks"
 
@@ -39,6 +40,8 @@ not touch the chunk mesher or the GL pipeline, so it stays compatible with other
 - Entity culling always skips: the local player, camera entity, other players, entities with custom names,
   vehicles/passengers and Ender Dragon / Wither.
 - Block entity culling always skips beacons so beams stay visible from far away.
+- Leaves inner-face culling (experimental) may conflict with mods that give leaves non-cube shapes
+  (dynamic-trees style); set `leavesFaceCulling=false` if foliage shows holes.
 - If a future Minecraft version moves an injection target, `defaultRequire: 0` degrades it to a warning
   instead of crashing.
 

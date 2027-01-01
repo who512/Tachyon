@@ -5,7 +5,8 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "MixinParticleManager",
-    "MixinEntityRenderer"
+    "MixinEntityRenderer",
+    "MixinBlock"
   ],
   "mixins": [
     "ExperienceOrbEntityAccessor",
