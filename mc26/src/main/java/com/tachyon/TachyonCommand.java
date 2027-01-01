@@ -7,7 +7,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 /**
- * 服务端命令：/tachyon status | stats | reload（Mojang 映射版 26.x）
+ * 服务端命令：/tachyon status | stats | reload | profile（Mojang 映射版 26.x）
  */
 public final class TachyonCommand {
     private TachyonCommand() {}
@@ -17,7 +17,22 @@ public final class TachyonCommand {
                 dispatcher.register(Commands.literal("tachyon")
                         .then(Commands.literal("status").executes(TachyonCommand::status))
                         .then(Commands.literal("stats").executes(TachyonCommand::stats))
-                        .then(Commands.literal("reload").executes(TachyonCommand::reload))));
+                        .then(Commands.literal("reload").executes(TachyonCommand::reload))
+                        .then(Commands.literal("profile")
+                                .then(Commands.literal("custom").executes(ctx -> profile(ctx, TachyonConfig.PROFILE_CUSTOM)))
+                                .then(Commands.literal("performance").executes(ctx -> profile(ctx, TachyonConfig.PROFILE_PERFORMANCE)))
+                                .then(Commands.literal("balanced").executes(ctx -> profile(ctx, TachyonConfig.PROFILE_BALANCED)))
+                                .then(Commands.literal("quality").executes(ctx -> profile(ctx, TachyonConfig.PROFILE_QUALITY))))));
+    }
+
+    private static int profile(CommandContext<CommandSourceStack> context, String name) {
+        CommandSourceStack source = context.getSource();
+        if (TachyonConfig.setProfile(name)) {
+            source.sendSuccess(() -> Component.literal("[Tachyon] 档位已切换为 " + name + ": " + TachyonConfig.describe()), false);
+        } else {
+            source.sendSuccess(() -> Component.literal("[Tachyon] 未知档位: " + name + " (可选 custom/performance/balanced/quality)"), false);
+        }
+        return 1;
     }
 
     private static int status(CommandContext<CommandSourceStack> context) {

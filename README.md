@@ -83,6 +83,20 @@ threading is deliberately confined to snapshot → compute → apply so it stays
 | `/tachyon stats` | Print merge worker statistics (rounds submitted / applied / merges / in-flight) |
 | `/tachyon reload` | Reload `config/tachyon.properties` |
 
+## Optimization profiles
+
+Set `profile=` in `config/tachyon.properties`, or run `/tachyon profile <name>` on the server:
+
+| Profile | Meaning |
+|---|---|
+| `custom` | Use the per-key values in the config file (default) |
+| `performance` | Tightest culling: distances 16-32 blocks, 128 particles/tick, always-loaded chunks OFF |
+| `balanced` | Identical to the factory defaults |
+| `quality` | Visual first: culling relaxed to 96-128 blocks; only merge/async (no visual impact) stay on |
+
+While a preset is active the per-key values in the file are ignored — set `profile=custom` to
+tune individual keys.
+
 ## In-game settings screen
 
 Open **Options → Video Settings** (or **Options**, or **Sodium's video settings screen** if Sodium replaces it):

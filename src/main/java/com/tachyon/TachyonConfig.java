@@ -6,11 +6,25 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Tachyon 2.3.2 配置。
+ * Tachyon 2.4.0 配置。
  * 不再探测/依赖 Sodium、Lithium、Iris —— 所有优化均为本模组自己的实现，
  * 每个开关都可单独控制。
+ *
+ * 档位（profile）：
+ *  - custom      用本文件里逐项配置的值（默认）
+ *  - performance 极致优化：收紧全部裁剪距离/上限，关闭始终加载区块
+ *  - balanced    与出厂默认值一致
+ *  - quality     视觉优先：放宽裁剪，只保留合并/异步等无视觉影响的功能
+ * 注意：profile 为预设档时，文件里逐项配置的值会被忽略；想自己微调请改成 custom。
  */
 public final class TachyonConfig {
+    // ===== 档位 =====
+    public static final String PROFILE_CUSTOM = "custom";
+    public static final String PROFILE_PERFORMANCE = "performance";
+    public static final String PROFILE_BALANCED = "balanced";
+    public static final String PROFILE_QUALITY = "quality";
+    public static String profile = PROFILE_CUSTOM;
+
     // ===== 客户端 =====
     public static boolean particleCulling = true;          // 粒子按距离裁剪
     public static double particleMaxDistance = 40.0;       // 粒子最大可见距离(格)
@@ -81,9 +95,34 @@ public final class TachyonConfig {
         readIfExists();
     }
 
+    /**
+     * 切换档位并立即写盘。name 必须是 custom/performance/balanced/quality 之一。
+     * 返回是否成功；失败时不动当前配置。
+     */
+    public static boolean setProfile(String name) {
+        String normalized = name == null ? "" : name.strip().toLowerCase();
+        switch (normalized) {
+            case PROFILE_CUSTOM -> {
+                profile = PROFILE_CUSTOM;
+                save();
+                return true;
+            }
+            case PROFILE_PERFORMANCE, PROFILE_BALANCED, PROFILE_QUALITY -> {
+                profile = normalized;
+                applyProfilePreset(normalized);
+                save();
+                return true;
+            }
+            default -> {
+                return false;
+            }
+        }
+    }
+
     /** 一行人话总结当前生效的开关，供启动日志与 /tachyon status 使用。 */
     public static String describe() {
-        return "粒子裁剪=%s(%.0f格) 天气降密=%s(%.2f) 实体渲染裁剪=%s(%.0f格) 方块实体渲染裁剪=%s(%.0f格) 树叶内面剔除=%s 经验球合并=%s 掉落物合并=%s(%.1f格) 合并间隔=%d刻(%s, %d线程) 掉落物跳刻=%s(%.0f格/1:%d) 生物AI跳刻=%s(%.0f格/1:%d) 粒子上限=%s(%d/刻) 音效节流=%s(%d/刻,距离%s@%.0f格) 生物休眠=%s(%.0f格) 始终加载=%s(半径%d区块)"
+        return "档位=" + profile
+                + " 粒子裁剪=%s(%.0f格) 天气降密=%s(%.2f) 实体渲染裁剪=%s(%.0f格) 方块实体渲染裁剪=%s(%.0f格) 树叶内面剔除=%s 经验球合并=%s 掉落物合并=%s(%.1f格) 合并间隔=%d刻(%s, %d线程) 掉落物跳刻=%s(%.0f格/1:%d) 生物AI跳刻=%s(%.0f格/1:%d) 粒子上限=%s(%d/刻) 音效节流=%s(%d/刻,距离%s@%.0f格) 生物休眠=%s(%.0f格) 始终加载=%s(半径%d区块)"
                 .formatted(
                         onOff(particleCulling), particleMaxDistance,
                         onOff(weatherParticleThinning), weatherDensityMultiplier,
@@ -143,16 +182,115 @@ public final class TachyonConfig {
         debugLog = false;
     }
 
+    /** 套用预设档（balanced 即默认值）。 */
+    private static void applyProfilePreset(String name) {
+        switch (name) {
+            case PROFILE_PERFORMANCE -> {
+                particleCulling = true;
+                particleMaxDistance = 16.0;
+                weatherParticleThinning = true;
+                weatherDensityMultiplier = 0.35;
+                entityRenderCulling = true;
+                entityRenderMaxDistance = 32.0;
+                blockEntityRenderCulling = true;
+                blockEntityRenderMaxDistance = 32.0;
+                leavesFaceCulling = true;
+                particleCap = true;
+                particleMaxPerTick = 128;
+                soundThrottling = true;
+                soundMaxPerTick = 12;
+                soundDistanceCulling = true;
+                soundMaxDistance = 24.0;
+                xpMerge = true;
+                itemMerge = true;
+                itemMergeRadius = 2.0;
+                mergeCheckInterval = 20;
+                asyncMerge = true;
+                workerThreads = 2;
+                itemTickThrottling = true;
+                itemTickMaxDistance = 32.0;
+                itemTickSkipDivisor = 4;
+                entityAiCulling = true;
+                entityAiMaxDistance = 32.0;
+                entityAiSkipDivisor = 4;
+                entityTickHibernation = true;
+                entityHibernateDistance = 64.0;
+                alwaysLoadChunks = false;
+                alwaysLoadRadius = 0;
+            }
+            case PROFILE_QUALITY -> {
+                particleCulling = true;
+                particleMaxDistance = 96.0;
+                weatherParticleThinning = false;
+                weatherDensityMultiplier = 1.0;
+                entityRenderCulling = true;
+                entityRenderMaxDistance = 128.0;
+                blockEntityRenderCulling = true;
+                blockEntityRenderMaxDistance = 128.0;
+                leavesFaceCulling = true;
+                particleCap = false;
+                particleMaxPerTick = 0;
+                soundThrottling = false;
+                soundMaxPerTick = 0;
+                soundDistanceCulling = false;
+                soundMaxDistance = 128.0;
+                xpMerge = true;
+                itemMerge = true;
+                itemMergeRadius = 1.0;
+                mergeCheckInterval = 20;
+                asyncMerge = true;
+                workerThreads = 2;
+                itemTickThrottling = true;
+                itemTickMaxDistance = 64.0;
+                itemTickSkipDivisor = 2;
+                entityAiCulling = true;
+                entityAiMaxDistance = 64.0;
+                entityAiSkipDivisor = 2;
+                entityTickHibernation = true;
+                entityHibernateDistance = 192.0;
+                alwaysLoadChunks = false;
+                alwaysLoadRadius = 0;
+            }
+            default -> resetDefaults(); // balanced
+        }
+    }
+
     private static void readIfExists() {
         resetDefaults();
+        profile = PROFILE_CUSTOM;
         if (!Files.exists(CONFIG_PATH)) return;
         try {
+            String foundProfile = null;
+            // 第一遍：只找 profile 行
             for (String raw : Files.readAllLines(CONFIG_PATH, StandardCharsets.UTF_8)) {
                 String line = raw.strip();
                 if (line.isEmpty() || line.startsWith("#")) continue;
                 int eq = line.indexOf('=');
                 if (eq <= 0) continue;
-                apply(line.substring(0, eq).strip(), line.substring(eq + 1).strip());
+                if ("profile".equals(line.substring(0, eq).strip())) {
+                    foundProfile = line.substring(eq + 1).strip().toLowerCase();
+                    break;
+                }
+            }
+            // 预设档先生效
+            if (PROFILE_PERFORMANCE.equals(foundProfile)
+                    || PROFILE_BALANCED.equals(foundProfile)
+                    || PROFILE_QUALITY.equals(foundProfile)) {
+                profile = foundProfile;
+                applyProfilePreset(foundProfile);
+            }
+            // 逐项覆盖。预设档时跳过逐项值（它们是上次写盘的预设快照），
+            // 想单独微调请把 profile 改回 custom。
+            boolean presetActive = !PROFILE_CUSTOM.equals(profile);
+            for (String raw : Files.readAllLines(CONFIG_PATH, StandardCharsets.UTF_8)) {
+                String line = raw.strip();
+                if (line.isEmpty() || line.startsWith("#")) continue;
+                int eq = line.indexOf('=');
+                if (eq <= 0) continue;
+                String k = line.substring(0, eq).strip();
+                if ("profile".equals(k)) continue;
+                if (presetActive) continue;
+                apply(k, line.substring(eq + 1).strip());
             }
         } catch (IOException e) {
             Tachyon.LOGGER.warn("[Tachyon] 读取配置失败，使用默认值", e);
@@ -203,8 +341,16 @@ public final class TachyonConfig {
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
             String content = """
-                    # Tachyon 2.3.2 配置文件
+                    # Tachyon 2.4.0 配置文件
                     # 所有优化均为本模组独立实现，不依赖 Sodium / Lithium / Iris
+                    #
+                    # ===== 档位 profile =====
+                    # custom      用下面逐项配置的值 (默认)
+                    # performance 极致优化: 裁剪距离收紧到 16-32 格、粒子上限 128/刻、关闭始终加载区块
+                    # balanced    与出厂默认值一致
+                    # quality     视觉优先: 裁剪放宽到 96-128 格, 只保留合并等无视觉影响的功能
+                    # 注意: 预设档生效时, 下面逐项配置的值会被忽略; 想自己微调请改成 custom
+                    profile=%s
 
                     # ===== 客户端 =====
                     # 粒子按距离裁剪: 超过 particleMaxDistance 格的粒子不再生成
@@ -272,6 +418,7 @@ public final class TachyonConfig {
 
                     debugLog=%b
                     """.formatted(
+                    profile,
                     particleCulling, particleMaxDistance,
                     weatherParticleThinning, weatherDensityMultiplier,
                     entityRenderCulling, entityRenderMaxDistance,
