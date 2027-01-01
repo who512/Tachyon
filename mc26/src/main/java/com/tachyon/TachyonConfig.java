@@ -6,7 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Tachyon 2.3.0 配置。
+ * Tachyon 2.3.1 配置。
  * 不再探测/依赖 Sodium、Lithium、Iris —— 所有优化均为本模组自己的实现，
  * 每个开关都可单独控制。
  */
@@ -203,7 +203,7 @@ public final class TachyonConfig {
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
             String content = """
-                    # Tachyon 2.3.0 配置文件
+                    # Tachyon 2.3.1 配置文件
                     # 所有优化均为本模组独立实现，不依赖 Sodium / Lithium / Iris
 
                     # ===== 客户端 =====
