@@ -1,0 +1,15 @@
+.gradle/
+build/
+out/
+run/
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# 构建产物/依赖缓存
+dist/
+.mixin.out/
+run/

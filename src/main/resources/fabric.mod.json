@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "tachyon",
+  "version": "${version}",
+  "name": "Tachyon",
+  "description": "Standalone performance mod for Minecraft 1.21.8-1.21.11 (Fabric). Distance-culls particles, entities and weather particles; merges XP orbs and item stacks on worker threads; throttles distant mob AI and idle item ticking.",
+  "authors": ["Operit"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.tachyon.Tachyon"]
+  },
+  "mixins": [
+    {
+      "config": "tachyon.mixins.json"
+    },
+    {
+      "config": "tachyon.server.mixins.json"
+    },
+    {
+      "config": "tachyon.be.mixins.json"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21"
+  }
+}
