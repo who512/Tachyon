@@ -6,7 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Tachyon 2.1.0 配置。
+ * Tachyon 2.2.0 配置。
  * 不再探测/依赖 Sodium、Lithium、Iris —— 所有优化均为本模组自己的实现，
  * 每个开关都可单独控制。
  */
@@ -27,6 +27,15 @@ public final class TachyonConfig {
     // ===== 客户端：实验性 =====
     public static boolean leavesFaceCulling = true;        // 相邻同种树叶之间的内侧面剔除
 
+    // ===== 客户端：节流 =====
+    public static boolean particleCap = true;              // 每刻粒子上限
+    public static int particleMaxPerTick = 512;            // 每刻最多放行的粒子数
+
+    public static boolean soundThrottling = true;          // 音效节流
+    public static int soundMaxPerTick = 32;                // 每刻最多播放的音效数
+    public static boolean soundDistanceCulling = true;     // 超出距离的定位音效不播放
+    public static double soundMaxDistance = 48.0;          // 定位音效最大播放距离(格)
+
     // ===== 服务端：合并 =====
     public static boolean xpMerge = true;                  // 经验球合并
     public static boolean itemMerge = true;                // 同物品/同组件的掉落物合并
@@ -45,6 +54,13 @@ public final class TachyonConfig {
     public static boolean entityAiCulling = true;          // 远处生物 AI 跳刻
     public static double entityAiMaxDistance = 48.0;
     public static int entityAiSkipDivisor = 2;             // 超距离后每 N 刻跑 1 次 AI
+
+    public static boolean entityTickHibernation = true;    // 远处生物完全休眠(整个 tick 跳过)
+    public static double entityHibernateDistance = 128.0;  // 超过该距离才休眠(格)
+
+    // ===== 服务端：区块 =====
+    public static boolean alwaysLoadChunks = true;         // 始终加载玩家周围区块(强制加载)
+    public static int alwaysLoadRadius = 2;                // 半径(区块)，0 = 只强制玩家所在区块
 
     public static boolean debugLog = false;
 
@@ -67,7 +83,7 @@ public final class TachyonConfig {
 
     /** 一行人话总结当前生效的开关，供启动日志与 /tachyon status 使用。 */
     public static String describe() {
-        return "粒子裁剪=%s(%.0f格) 天气降密=%s(%.2f) 实体渲染裁剪=%s(%.0f格) 方块实体渲染裁剪=%s(%.0f格) 树叶内面剔除=%s 经验球合并=%s 掉落物合并=%s(%.1f格) 合并间隔=%d刻(%s, %d线程) 掉落物跳刻=%s(%.0f格/1:%d) 生物AI跳刻=%s(%.0f格/1:%d)"
+        return "粒子裁剪=%s(%.0f格) 天气降密=%s(%.2f) 实体渲染裁剪=%s(%.0f格) 方块实体渲染裁剪=%s(%.0f格) 树叶内面剔除=%s 经验球合并=%s 掉落物合并=%s(%.1f格) 合并间隔=%d刻(%s, %d线程) 掉落物跳刻=%s(%.0f格/1:%d) 生物AI跳刻=%s(%.0f格/1:%d) 粒子上限=%s(%d/刻) 音效节流=%s(%d/刻,距离%s@%.0f格) 生物休眠=%s(%.0f格) 始终加载=%s(半径%d区块)"
                 .formatted(
                         onOff(particleCulling), particleMaxDistance,
                         onOff(weatherParticleThinning), weatherDensityMultiplier,
@@ -79,7 +95,12 @@ public final class TachyonConfig {
                         mergeCheckInterval,
                         asyncMerge ? "异步" : "同步", asyncMerge ? workerThreads : 1,
                         onOff(itemTickThrottling), itemTickMaxDistance, Math.max(1, itemTickSkipDivisor),
-                        onOff(entityAiCulling), entityAiMaxDistance, Math.max(1, entityAiSkipDivisor));
+                        onOff(entityAiCulling), entityAiMaxDistance, Math.max(1, entityAiSkipDivisor),
+                        onOff(particleCap), particleMaxPerTick,
+                        onOff(soundThrottling), soundMaxPerTick,
+                        onOff(soundDistanceCulling), soundMaxDistance,
+                        onOff(entityTickHibernation), entityHibernateDistance,
+                        onOff(alwaysLoadChunks), Math.max(0, alwaysLoadRadius));
     }
 
     private static String onOff(boolean b) {
@@ -97,6 +118,12 @@ public final class TachyonConfig {
         blockEntityRenderCulling = true;
         blockEntityRenderMaxDistance = 64.0;
         leavesFaceCulling = true;
+        particleCap = true;
+        particleMaxPerTick = 512;
+        soundThrottling = true;
+        soundMaxPerTick = 32;
+        soundDistanceCulling = true;
+        soundMaxDistance = 48.0;
         xpMerge = true;
         itemMerge = true;
         itemMergeRadius = 1.0;
@@ -109,6 +136,10 @@ public final class TachyonConfig {
         entityAiCulling = true;
         entityAiMaxDistance = 48.0;
         entityAiSkipDivisor = 2;
+        entityTickHibernation = true;
+        entityHibernateDistance = 128.0;
+        alwaysLoadChunks = true;
+        alwaysLoadRadius = 2;
         debugLog = false;
     }
 
@@ -140,6 +171,12 @@ public final class TachyonConfig {
                 case "blockEntityRenderCulling" -> blockEntityRenderCulling = Boolean.parseBoolean(v);
                 case "blockEntityRenderMaxDistance" -> blockEntityRenderMaxDistance = Double.parseDouble(v);
                 case "leavesFaceCulling" -> leavesFaceCulling = Boolean.parseBoolean(v);
+                case "particleCap" -> particleCap = Boolean.parseBoolean(v);
+                case "particleMaxPerTick" -> particleMaxPerTick = Math.max(0, Integer.parseInt(v));
+                case "soundThrottling" -> soundThrottling = Boolean.parseBoolean(v);
+                case "soundMaxPerTick" -> soundMaxPerTick = Math.max(0, Integer.parseInt(v));
+                case "soundDistanceCulling" -> soundDistanceCulling = Boolean.parseBoolean(v);
+                case "soundMaxDistance" -> soundMaxDistance = Double.parseDouble(v);
                 case "xpMerge" -> xpMerge = Boolean.parseBoolean(v);
                 case "itemMerge" -> itemMerge = Boolean.parseBoolean(v);
                 case "itemMergeRadius" -> itemMergeRadius = Double.parseDouble(v);
@@ -152,6 +189,10 @@ public final class TachyonConfig {
                 case "entityAiCulling" -> entityAiCulling = Boolean.parseBoolean(v);
                 case "entityAiMaxDistance" -> entityAiMaxDistance = Double.parseDouble(v);
                 case "entityAiSkipDivisor" -> entityAiSkipDivisor = Math.max(1, Integer.parseInt(v));
+                case "entityTickHibernation" -> entityTickHibernation = Boolean.parseBoolean(v);
+                case "entityHibernateDistance" -> entityHibernateDistance = Double.parseDouble(v);
+                case "alwaysLoadChunks" -> alwaysLoadChunks = Boolean.parseBoolean(v);
+                case "alwaysLoadRadius" -> alwaysLoadRadius = Math.max(0, Math.min(16, Integer.parseInt(v)));
                 case "debugLog" -> debugLog = Boolean.parseBoolean(v);
                 default -> {}
             }
@@ -162,7 +203,7 @@ public final class TachyonConfig {
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
             String content = """
-                    # Tachyon 2.1.0 配置文件
+                    # Tachyon 2.2.0 配置文件
                     # 所有优化均为本模组独立实现，不依赖 Sodium / Lithium / Iris
 
                     # ===== 客户端 =====
@@ -185,6 +226,16 @@ public final class TachyonConfig {
                     # [实验性] 树叶内面剔除: 相邻同种树叶之间的贴合面不再渲染 (fast leaves 思路)
                     # 动态树叶类模组可能与之冲突, 出现树叶破洞时设为 false
                     leavesFaceCulling=%b
+
+                    # 全局粒子上限: 每刻最多放行 N 个粒子, 超出直接丢弃 (0 表示不限)
+                    particleCap=%b
+                    particleMaxPerTick=%d
+
+                    # 音效节流: 每刻最多播放 N 个音效; 定位音效超出距离不播放 (0 表示不限)
+                    soundThrottling=%b
+                    soundMaxPerTick=%d
+                    soundDistanceCulling=%b
+                    soundMaxDistance=%.1f
 
                     # ===== 服务端: 合并 =====
                     # 经验球合并 / 同物品同组件掉落物合并
@@ -209,6 +260,16 @@ public final class TachyonConfig {
                     entityAiMaxDistance=%.1f
                     entityAiSkipDivisor=%d
 
+                    # 远处生物完全休眠: 超出距离的生物整个 tick 跳过 (冻结)
+                    # 注意: 刷怪塔/农场需在距离内才生效
+                    entityTickHibernation=%b
+                    entityHibernateDistance=%.1f
+
+                    # 始终加载区块: 玩家周围 alwaysLoadRadius 个区块强制加载并保持实体 tick
+                    # 用于让模拟距离之外的农场/刷怪塔继续工作; 半径越大服务器越吃紧 (建议 2-6)
+                    alwaysLoadChunks=%b
+                    alwaysLoadRadius=%d
+
                     debugLog=%b
                     """.formatted(
                     particleCulling, particleMaxDistance,
@@ -216,11 +277,15 @@ public final class TachyonConfig {
                     entityRenderCulling, entityRenderMaxDistance,
                     blockEntityRenderCulling, blockEntityRenderMaxDistance,
                     leavesFaceCulling,
+                    particleCap, particleMaxPerTick,
+                    soundThrottling, soundMaxPerTick, soundDistanceCulling, soundMaxDistance,
                     xpMerge,
                     itemMerge, itemMergeRadius, mergeCheckInterval,
                     asyncMerge, workerThreads,
                     itemTickThrottling, itemTickMaxDistance, itemTickSkipDivisor,
                     entityAiCulling, entityAiMaxDistance, entityAiSkipDivisor,
+                    entityTickHibernation, entityHibernateDistance,
+                    alwaysLoadChunks, Math.max(0, alwaysLoadRadius),
                     debugLog);
             Files.writeString(CONFIG_PATH, content, StandardCharsets.UTF_8);
         } catch (IOException e) {

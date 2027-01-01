@@ -24,6 +24,10 @@ and **26.1.2 / 26.2 / 26.3 / 26.4.1** (unobfuscated, Mojang names, Java 25+), Fa
 | 8 | Merge worker threads | Server | ON, 2 threads | Snapshot on the main thread → O(n²) neighbour pairing on worker threads → validation & mutation back on the main thread |
 | 9 | Idle item tick throttling | Server | ON, 48 blocks / 1:2 | Settled (on-ground, zero-velocity) item entities farther than N blocks from any player tick once every N ticks |
 | 10 | Mob AI tick skipping | Server | ON, 48 blocks / 1:2 | Mobs with no player within range run AI only every N ticks |
+| 11 | Global particle cap | Client | ON, 512/tick | No more than N particles are spawned per client tick; the rest are dropped |
+| 12 | Sound throttling | Client | ON, 32/tick, 48 blocks | Positional sounds farther than the distance are skipped; at most N sounds are played per tick |
+| 13 | Far mob hibernation | Server | ON, 128 blocks | Mobs farther than `entityHibernateDistance` from every player skip their whole tick (frozen) |
+| 14 | Always-loaded chunks | Server | ON, radius 2 | Chunks within `alwaysLoadRadius` of each player are force-loaded (vanilla `/forceload` mechanism, entity-ticking) |
 
 ### On "hidden faces of mobs and blocks"
 
@@ -42,6 +46,10 @@ not touch the chunk mesher or the GL pipeline, so it stays compatible with other
 - Block entity culling always skips beacons so beams stay visible from far away.
 - Leaves inner-face culling (experimental) may conflict with mods that give leaves non-cube shapes
   (dynamic-trees style); set `leavesFaceCulling=false` if foliage shows holes.
+- Far mob hibernation freezes mobs beyond `entityHibernateDistance` (default 128 blocks):
+  farms / mob farms must stay inside that radius, or disable `entityTickHibernation`.
+- Always-loaded chunks reuse vanilla forced chunks and are released on server stop; after a crash
+  residual chunks can be cleaned with `/forceload remove all`. Keep the radius modest (2-6).
 - If a future Minecraft version moves an injection target, `defaultRequire: 0` degrades it to a warning
   instead of crashing.
 
@@ -88,6 +96,13 @@ entityRenderCulling=true      # client: distance-cull entity rendering
 entityRenderMaxDistance=64.0
 blockEntityRenderCulling=true # client: distance-cull block entity rendering
 blockEntityRenderMaxDistance=64.0
+leavesFaceCulling=true        # client: experimental fast-leaves inner-face culling
+particleCap=true              # client: per-tick particle cap
+particleMaxPerTick=512
+soundThrottling=true          # client: per-tick sound cap + distance culling
+soundMaxPerTick=32
+soundDistanceCulling=true
+soundMaxDistance=48.0
 
 xpMerge=true                  # server: merge XP orbs
 itemMerge=true                # server: merge item stacks
@@ -103,6 +118,10 @@ itemTickSkipDivisor=2
 entityAiCulling=true          # server: skip AI for distant mobs
 entityAiMaxDistance=48.0
 entityAiSkipDivisor=2
+entityTickHibernation=true    # server: freeze mobs beyond entityHibernateDistance
+entityHibernateDistance=128.0
+alwaysLoadChunks=true         # server: force-load chunks around each player
+alwaysLoadRadius=2            # chunks radius, 0-16
 debugLog=false
 ```
 

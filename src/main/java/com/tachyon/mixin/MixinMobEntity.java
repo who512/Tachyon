@@ -12,13 +12,38 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * 生物 AI 跳刻（服务端）：
- * 当周围无玩家（或全部超出 entityAiMaxDistance）时，
- * 每 entityAiSkipDivisor 刻才执行一次 AI 决策，其余刻跳过。
- * 自动模式下检测到锂时会在初始化阶段禁用此功能。
+ * 生物优化（服务端）：
+ * 1) 远处生物完全休眠：超出 entityHibernateDistance 后整个 tick 跳过（冻结）；
+ * 2) 生物 AI 跳刻：超出 entityAiMaxDistance 后每 entityAiSkipDivisor 刻才跑一次 AI。
  */
 @Mixin(MobEntity.class)
 public abstract class MixinMobEntity {
+
+    /**
+     * 远处生物完全休眠：距离所有玩家超过 entityHibernateDistance 时跳过整个 tick。
+     * 注意：刷怪塔/农场必须在距离内，超出后生物会冻结（不掉落、不移动、不生长）。
+     */
+    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
+    private void tachyon$hibernateFarMob(CallbackInfo ci) {
+        if (!TachyonConfig.entityTickHibernation) {
+            return;
+        }
+        MobEntity self = (MobEntity) (Object) this;
+        World world = McCompat.worldOf(self);
+        if (!(world instanceof ServerWorld serverWorld)) {
+            return;
+        }
+        double maxSq = TachyonConfig.entityHibernateDistance * TachyonConfig.entityHibernateDistance;
+        for (ServerPlayerEntity player : serverWorld.getPlayers()) {
+            if (player.isSpectator()) {
+                continue;
+            }
+            if (self.squaredDistanceTo(player) <= maxSq) {
+                return;
+            }
+        }
+        ci.cancel();
+    }
 
     @Inject(method = "tickNewAi", at = @At("HEAD"), cancellable = true)
     private void tachyon$aiCull(CallbackInfo ci) {

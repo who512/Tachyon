@@ -43,6 +43,10 @@
 - 方块实体渲染裁剪强制豁免信标，保证光柱远距离仍可见。
 - [实验性] 树叶内面剔除可能和改变树叶形状的模组（动态树木类）冲突，出现破洞时把
   `leavesFaceCulling` 设为 false 即可关闭。
+- 远处生物完全休眠会把超过 `entityHibernateDistance`（默认 128 格）的生物冻结，
+  农场/刷怪塔必须在这个范围内，否则关掉 `entityTickHibernation`。
+- 始终加载区块复用原版强制加载，服务器正常关闭时会全部释放；异常崩溃可能残留，
+  可用 `/forceload remove all` 清理。半径建议 2-6，越大越吃 CPU。
 - 若未来版本注入目标改名，`defaultRequire: 0` 会降级为警告而不崩溃。
 
 ## 多线程模型
@@ -85,6 +89,13 @@ entityRenderCulling=true      # 客户端：实体渲染距离裁剪
 entityRenderMaxDistance=64.0
 blockEntityRenderCulling=true # 客户端：方块实体渲染距离裁剪
 blockEntityRenderMaxDistance=64.0
+leavesFaceCulling=true        # 客户端：实验性树叶内面剔除
+particleCap=true              # 客户端：每刻粒子上限
+particleMaxPerTick=512
+soundThrottling=true          # 客户端：音效每刻上限 + 距离裁剪
+soundMaxPerTick=32
+soundDistanceCulling=true
+soundMaxDistance=48.0
 
 xpMerge=true                  # 服务端：经验球合并
 itemMerge=true                # 服务端：掉落物合并
@@ -100,6 +111,10 @@ itemTickSkipDivisor=2
 entityAiCulling=true          # 服务端：生物 AI 跳刻
 entityAiMaxDistance=48.0
 entityAiSkipDivisor=2
+entityTickHibernation=true    # 服务端：远处生物完全休眠
+entityHibernateDistance=128.0
+alwaysLoadChunks=true         # 服务端：始终加载玩家周围区块
+alwaysLoadRadius=2            # 区块半径，0-16
 debugLog=false
 ```
 

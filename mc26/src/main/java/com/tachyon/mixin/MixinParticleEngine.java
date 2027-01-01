@@ -9,18 +9,28 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * 客户端粒子优化（26.x Mojang 映射版）：
- * 1) 距离裁剪；2) 雨雪粒子降密。
+ * 距离裁剪 + 雨雪降密 + 每刻粒子上限。
  */
 @Mixin(ParticleEngine.class)
 public abstract class MixinParticleEngine {
+
+    @Unique
+    private static int tachyon$particlesThisTick;
+
+    @Inject(method = "tick", at = @At("HEAD"))
+    private void tachyon$resetParticleCounter(CallbackInfo ci) {
+        tachyon$particlesThisTick = 0;
+    }
 
     @Inject(
             method = "createParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)Lnet/minecraft/client/particle/Particle;",
@@ -49,7 +59,16 @@ public abstract class MixinParticleEngine {
                 && (type == ParticleTypes.RAIN || type == ParticleTypes.SNOWFLAKE)) {
             if (ThreadLocalRandom.current().nextDouble() > TachyonConfig.weatherDensityMultiplier) {
                 cir.setReturnValue(null);
+                return;
             }
+        }
+
+        if (TachyonConfig.particleCap && TachyonConfig.particleMaxPerTick > 0) {
+            if (tachyon$particlesThisTick >= TachyonConfig.particleMaxPerTick) {
+                cir.setReturnValue(null);
+                return;
+            }
+            tachyon$particlesThisTick++;
         }
     }
 }

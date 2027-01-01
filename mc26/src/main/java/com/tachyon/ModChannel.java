@@ -1,5 +1,6 @@
 package com.tachyon;
 
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -25,10 +26,12 @@ public final class ModChannel {
             mergeService = new MergeService(TachyonConfig.workerThreads);
         }
         ServerTickEvents.END_SERVER_TICK.register(ModChannel::onServerTick);
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> ChunkKeeper.releaseAll());
     }
 
     private static void onServerTick(MinecraftServer server) {
         serverTicks++;
+        ChunkKeeper.tick(server);
         if (TachyonConfig.asyncMerge) {
             mergeService.applyIfReady(server);
             if (TachyonConfig.mergeCheckInterval > 0

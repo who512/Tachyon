@@ -6,7 +6,8 @@
   "client": [
     "MixinParticleManager",
     "MixinEntityRenderer",
-    "MixinBlock"
+    "MixinBlock",
+    "MixinSoundManager"
   ],
   "mixins": [
     "ExperienceOrbEntityAccessor",
