@@ -3,9 +3,9 @@
   "id": "tachyon",
   "version": "${version}",
   "name": "Tachyon",
-  "description": "Standalone performance mod for Minecraft 26.x (Fabric). Distance-culls particles, entities and block entities; merges XP orbs and item stacks on worker threads; throttles distant mob AI and idle item ticking.",
+  "description": "Standalone performance mod for Minecraft 26.1.2-26.4.1 (Fabric). Culls distant particles, entities and block entities, merges XP orbs and item stacks on worker threads, throttles distant mob AI, idle item ticking and always-loaded chunks, and adds optimization profiles, an in-game settings screen and experimental leaves inner-face culling. Everything is self-contained: no Sodium / Lithium / Iris required.",
   "authors": [
-    "Operit"
+    "who512"
   ],
   "license": "MIT",
   "environment": "*",
