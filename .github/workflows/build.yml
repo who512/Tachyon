@@ -8,8 +8,14 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # 依赖仓库偶发 429（并发下载太多被限流）时自动退避重试
+      GRADLE_OPTS: "-Dorg.gradle.internal.repository.max.tentatives=5 -Dorg.gradle.internal.repository.initial.backoff=2000"
     strategy:
       fail-fast: false
+      # Maven Central 对并发下载限流（429），8 个矩阵任务同时冷启动会触发；
+      # 限制为同时 4 个，配合上面的重试即可避免偶发失败
+      max-parallel: 4
       matrix:
         include:
           # 1.21.x：根工程，Yarn 映射
