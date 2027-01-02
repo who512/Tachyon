@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
  */
 public class Tachyon implements ModInitializer {
     public static final String MOD_ID = "tachyon";
-    public static final String VERSION = "2.4.2-snapshot1";
+    public static final String VERSION = "2.4.2-snapshot2";
     public static final Logger LOGGER = LoggerFactory.getLogger("Tachyon");
 
     @Override

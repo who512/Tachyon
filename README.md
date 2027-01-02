@@ -188,7 +188,7 @@ isolated in `src/compat/<mc_version>/`:
 | Component | 1.21.x | 26.x |
 |---|---|---|
 | Minecraft | 1.21.8 – 1.21.11 | 26.1.2 – 26.4.1 |
-| Fabric Loader | ≥ 0.20.1 | ≥ 0.20.1 |
+| Fabric Loader | ≥ 0.18.3 | ≥ 0.20.0 |
 | Fabric API | required (see `build-all.sh`) | required (see `build-all.sh`) |
 | Java | ≥ 21 | ≥ 25 |
 

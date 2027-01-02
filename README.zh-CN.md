@@ -176,7 +176,7 @@ wrapper 使用 **Gradle 9.9.4**。仓库里有两个 Gradle 工程：
 | 组件 | 1.21.x | 26.x |
 |---|---|---|
 | Minecraft | 1.21.8 – 1.21.11 | 26.1.2 – 26.4.1 |
-| Fabric Loader | ≥ 0.20.1 | ≥ 0.20.1 |
+| Fabric Loader | ≥ 0.18.3 | ≥ 0.20.0 |
 | Fabric API | 必需（见 `build-all.sh`） | 必需（见 `build-all.sh`） |
 | Java | ≥ 21 | ≥ 25 |
 
