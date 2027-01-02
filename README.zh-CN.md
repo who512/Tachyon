@@ -39,6 +39,9 @@
 - 所有注入都是 `@Inject(HEAD, cancellable)`：不用 `@Redirect`、不用 `@Overwrite`、不改 GL 状态，
   所以其他同样修改这些方法的模组（Sodium、Iris 或其他优化模组）可以共存。
 - 每个功能在 `config/tachyon.properties` 里都有独立开关。
+- **Sodium 0.8.0（MC 1.21.11）与 Fabric API 存在缺陷（与 Tachyon 无关）**：该版本声明了
+  `fabric-renderer-api-v1:contains_renderer` 却没把 FRAPI 实现打进 jar，导致 Indigo 让位后
+  `Renderer.get()` 为空，活塞移动方块渲染时会崩溃。请用 Sodium **0.8.1+（如 0.8.15）**。
 - 实体渲染裁剪强制豁免：玩家自己、镜头目标、其他玩家、带自定义名字的生物、载具/乘客、末影龙/凋灵。
 - 方块实体渲染裁剪强制豁免信标，保证光柱远距离仍可见。
 - [实验性] 树叶内面剔除可能和改变树叶形状的模组（动态树木类）冲突，出现破洞时把

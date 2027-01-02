@@ -41,6 +41,9 @@ not touch the chunk mesher or the GL pipeline, so it stays compatible with other
 - All injections are `@Inject(HEAD, cancellable)`: no `@Redirect`, no `@Overwrite`, no GL state changes,
   so mods that also patch the same methods (e.g. Sodium/Iris or other optimizers) can coexist.
 - Every feature has its own switch in `config/tachyon.properties`.
+- **Sodium 0.8.0 for MC 1.21.11 is broken with Fabric API** (not a Tachyon issue): that jar declares
+  `fabric-renderer-api-v1:contains_renderer` but ships without the FRAPI implementation, so Indigo backs
+  off and `Renderer.get()` throws when a piston moves a block. Use Sodium **0.8.1+ (e.g. 0.8.15)**.
 - Entity culling always skips: the local player, camera entity, other players, entities with custom names,
   vehicles/passengers and Ender Dragon / Wither.
 - Block entity culling always skips beacons so beams stay visible from far away.
