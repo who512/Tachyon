@@ -111,6 +111,12 @@ public class TachyonConfigScreen extends Screen {
             TachyonConfig.save();
             this.client.setScreen(this.parent);
         }).dimensions(this.width / 2 - 40, footerY, 80, 20).build());
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("重置为默认"), b -> {
+            TachyonConfig.resetToDefaults();
+            if (this.client != null) {
+                this.client.setScreen(new TachyonConfigScreen(this.parent, this.page));
+            }
+        }).dimensions(this.width / 2 - 50, footerY - 22, 100, 20).build());
     }
 
     private int nextX() {

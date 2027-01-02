@@ -111,6 +111,10 @@ public class TachyonConfigScreen extends Screen {
             TachyonConfig.save();
             GuiCompat.open(this.minecraft, this.parent);
         }).bounds(this.width / 2 - 40, footerY, 80, 20).build());
+        this.addRenderableWidget(Button.builder(Component.literal("重置为默认"), b -> {
+            TachyonConfig.resetToDefaults();
+            GuiCompat.open(this.minecraft, new TachyonConfigScreen(this.parent, this.page));
+        }).bounds(this.width / 2 - 50, footerY - 22, 100, 20).build());
     }
 
     private int nextX() {

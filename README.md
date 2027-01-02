@@ -82,6 +82,8 @@ threading is deliberately confined to snapshot → compute → apply so it stays
 | `/tachyon status` | Print version and active switch state |
 | `/tachyon stats` | Print merge worker statistics (rounds submitted / applied / merges / in-flight) |
 | `/tachyon reload` | Reload `config/tachyon.properties` |
+| `/tachyon reset` | Reset to factory defaults (`profile=custom` + all default values) and save |
+| `/tachyon profile <name>` | Switch profile: `custom` / `performance` / `balanced` / `quality` |
 
 ## Optimization profiles
 
@@ -103,7 +105,8 @@ Open **Options → Video Settings** (or **Options**, or **Sodium's video setting
 a **"Tachyon 设置..."** button is added at the bottom-left.
 It opens a 4-page config screen (client render / client throttling / server merge / server ticks & chunks):
 booleans are click-to-toggle buttons, numbers are draggable sliders. Every change is written to
-`config/tachyon.properties` immediately. `workerThreads` (and `asyncMerge` enabled at runtime) takes
+`config/tachyon.properties` immediately. A **"重置为默认" (reset to defaults)** button sits above
+"Done" on every page. `workerThreads` (and `asyncMerge` enabled at runtime) takes
 effect after a restart.
 
 ## Configuration

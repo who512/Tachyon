@@ -75,6 +75,8 @@
 | `/tachyon status` | 打印版本与当前开关状态 |
 | `/tachyon stats` | 打印合并线程统计（提交轮次 / 应用轮次 / 实际合并 / 是否进行中） |
 | `/tachyon reload` | 重载 `config/tachyon.properties` |
+| `/tachyon reset` | 恢复出厂默认（`profile=custom` + 全部默认值）并写盘 |
+| `/tachyon profile <档位>` | 切换档位：`custom` / `performance` / `balanced` / `quality` |
 
 ## 优化档位
 
@@ -94,7 +96,7 @@
 打开 **选项 → 视频设置**（若装了 Sodium 并替换了视频设置界面，也支持它的界面；或直接进 **选项** 界面），
 左下角会多出一个 **「Tachyon 设置...」** 按钮，点进去是 4 页图形化配置
 （客户端·渲染 / 客户端·节流 / 服务端·合并 / 服务端·跳刻与区块）：开关是点击切换的按钮，数值是可拖动的滑条，
-改动即时写入 `config/tachyon.properties`。注意：`workerThreads`（以及运行中才开启的 `asyncMerge`）需要重启后生效。
+改动即时写入 `config/tachyon.properties`。每页底部「完成」上方有一个 **「重置为默认」** 按钮。注意：`workerThreads`（以及运行中才开启的 `asyncMerge`）需要重启后生效。
 
 ## 配置文件
 

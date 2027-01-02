@@ -6,7 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Tachyon 2.4.0 配置。
+ * Tachyon 2.4.1 配置。
  * 不再探测/依赖 Sodium、Lithium、Iris —— 所有优化均为本模组自己的实现，
  * 每个开关都可单独控制。
  *
@@ -93,6 +93,16 @@ public final class TachyonConfig {
     /** 重载配置（供 /tachyon reload 使用）。 */
     public static void reload() {
         readIfExists();
+    }
+
+    /**
+     * 恢复默认配置：profile=custom，所有项回到出厂默认值，并写盘。
+     * 供 /tachyon reset 与设置界面的「重置为默认」按钮使用。
+     */
+    public static void resetToDefaults() {
+        profile = PROFILE_CUSTOM;
+        resetDefaults();
+        save();
     }
 
     /**
@@ -341,7 +351,7 @@ public final class TachyonConfig {
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
             String content = """
-                    # Tachyon 2.4.0 配置文件
+                    # Tachyon 2.4.1 配置文件
                     # 所有优化均为本模组独立实现，不依赖 Sodium / Lithium / Iris
                     #
                     # ===== 档位 profile =====
